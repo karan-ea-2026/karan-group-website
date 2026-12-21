@@ -18,7 +18,7 @@ const img = (src, alt = '', { eager = false, cls = '', sizes = '' } = {}) => {
   const [w, h] = SIZES[src] || [1600, 900];
   return `<img src="${src}" alt="${esc(alt)}" width="${w}" height="${h}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${cls ? ` class="${cls}"` : ''}${sizes ? ` sizes="${sizes}"` : ''}>`;
 };
-const vid = (name, { lcp = false } = {}) => `<video class="vid" muted loop playsinline preload="${lcp ? 'metadata' : 'none'}" poster="img/v-${name}.webp" data-src="videos/${name}.mp4" width="1600" height="900" aria-hidden="true" tabindex="-1"></video>`;
+const vid = (name, { lcp = false } = {}) => `<video class="vid" muted loop playsinline preload="${lcp ? 'metadata' : 'none'}" ${lcp ? 'poster' : 'data-poster'}="img/v-${name}.webp" data-src="videos/${name}.mp4" width="1600" height="900" aria-hidden="true" tabindex="-1"></video>`;
 const btn = (href, label, kind = 'gold', extra = '') => `<a class="btn btn--${kind}" href="${href}"${extra}><span>${label}</span>${ic('arrow')}</a>`;
 const slugFile = c => `country-${c.slug}.html`;
 const tel = p => p.replace(/[^+\d]/g, '');
@@ -109,7 +109,7 @@ const footer = () => `<footer class="ftr">
     <nav class="ftr__col" aria-label="Partners"><h2>Partner with us</h2><ul>${Object.entries(PARTNER).map(([k, p]) => `<li><a href="partner.html#${k}">${p.title}</a></li>`).join('')}</ul></nav>
     <div class="ftr__col"><h2>Contact</h2><ul><li><a href="contact.html">Send an enquiry</a></li><li><a href="tel:${tel(SITE.phone)}">${SITE.phone}</a></li><li><a href="${SITE.facebook}" rel="noopener" target="_blank">Facebook</a></li><li><a href="contact.html#speak-up">Speak-Up line</a></li></ul></div>
   </div>
-  <div class="wrap ftr__word" aria-hidden="true">KARAN<span>.</span></div>
+  <div class="wrap ftr__word" aria-hidden="true" data-word="KARAN"></div>
   <div class="wrap ftr__bottom"><p>© 2026 Karan Group. All rights reserved.</p><p><a href="contact.html#privacy">Privacy</a> · <a href="contact.html#disclaimer">Disclaimer</a> · Website concept</p></div>
 </footer>
 <button class="fab" type="button" aria-label="Open Ask Karan chat" aria-controls="chat" aria-expanded="false" data-chat="open">${ic('chat')}</button>
@@ -122,16 +122,35 @@ const footer = () => `<footer class="ftr">
 <dialog class="modal" id="modal" aria-labelledby="modal-title"><div class="modal__box"><button type="button" class="iconbtn modal__x" aria-label="Close" data-close>${ic('close')}</button><div class="modal__body"></div></div></dialog>
 <dialog class="lightbox" id="lightbox" aria-label="Photo"><button type="button" class="iconbtn lightbox__x" aria-label="Close photo" data-close>${ic('close')}</button><img alt="" width="1600" height="1067"></dialog>`;
 
+const clampDesc = d => { if (d.length <= 158) return d; const cut = d.slice(0, 155); return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,:;]$/, '') + '…'; };
+const ISO = { Zambia: 'ZM', Mozambique: 'MZ', DRC: 'CD', Rwanda: 'RW', Malawi: 'MW', Zimbabwe: 'ZW' };
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const isoDate = d => { const m = /^(\d{1,2}) (\w+) (\d{4})$/.exec(d || ''); return m && MONTHS.includes(m[2]) ? `${m[3]}-${String(MONTHS.indexOf(m[2]) + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}` : null; };
+const ORG_ID = `${SITE.url}/#organization`;
 const jsonld = (p) => {
-  const org = { '@context': 'https://schema.org', '@type': 'Organization', name: 'Karan Group', url: SITE.url, logo: `${SITE.url}/logo.svg`, telephone: SITE.phone, sameAs: [SITE.facebook],
+  const ctx = { '@context': 'https://schema.org' };
+  const org = { ...ctx, '@type': 'Organization', '@id': ORG_ID, name: 'Karan Group', alternateName: 'Karan', url: `${SITE.url}/`,
+    logo: { '@type': 'ImageObject', url: `${SITE.url}/img/logo-600.png`, width: 600, height: 240 }, image: `${SITE.url}/img/og/index.jpg`,
+    description: 'Fuel retail and importation, cross-border logistics and edible oil refining across Africa, run from Dubai with back-office support in Ahmedabad.',
+    slogan: 'Speed. Skill. Scale.', telephone: SITE.phone, sameAs: [SITE.facebook],
+    contactPoint: [{ '@type': 'ContactPoint', telephone: SITE.phone, contactType: 'customer service', areaServed: ['AE', 'ZM', 'MZ', 'CD', 'RW', 'MW', 'ZW', 'TZ', 'GA', 'CI', 'IN'], availableLanguage: ['English', 'French', 'Portuguese'] }],
     address: { '@type': 'PostalAddress', streetAddress: 'DMCC 3006, Mazaya Business Avenue BB II, Jumeirah Lake Towers', addressLocality: 'Dubai', addressCountry: 'AE' },
     areaServed: COUNTRIES.map(c => c.n === 'UAE' ? 'United Arab Emirates' : c.n === 'DRC' ? 'Democratic Republic of the Congo' : c.n === 'Ivory Coast' ? "Côte d'Ivoire" : c.n),
-    founder: [{ '@type': 'Person', name: 'Himanshu Shah' }, { '@type': 'Person', name: 'Utsav Agarwal' }, { '@type': 'Person', name: 'Hardik Sheth' }],
+    founder: [['Himanshu Shah', 'Founder & Managing Director'], ['Utsav Agarwal', 'Founder & Executive Director'], ['Hardik Sheth', 'Founder & Executive Director']].map(([n, j]) => ({ '@type': 'Person', name: n, jobTitle: j })),
     subOrganization: OFFICES.filter(o => !/office|centre/i.test(o[1])).map(o => ({ '@type': 'Organization', name: o[1] })) };
   const out = [org];
-  if (p.crumbs) out.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', ''], ...p.crumbs].map(([n, f], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE.url}/${f.replace(/\.html$/, '').replace(/^index$/, '')}` })) });
+  if (p.file === 'index.html' || p.file === 'fr.html' || p.file === 'pt.html') out.push({ ...ctx, '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: `${SITE.url}/`, name: 'Karan Group', inLanguage: p.lang || 'en', publisher: { '@id': ORG_ID } });
+  if (p.file === 'stations.html') out.push({ ...ctx, '@type': 'ItemList', name: 'Karan Petroleum stations', numberOfItems: STATIONS.length,
+    itemListElement: STATIONS.map((st, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'GasStation', name: `Karan Filling Station ${st[1]}`, brand: { '@type': 'Brand', name: 'Karan Petroleum' }, parentOrganization: { '@id': ORG_ID },
+      address: { '@type': 'PostalAddress', addressLocality: st[1].split(',').pop().trim(), addressRegion: st[2], addressCountry: ISO[st[0]] }, ...(PHONE[st[0]] ? { telephone: PHONE[st[0]] } : {}) } })) });
+  if (p.file === 'news.html') { const arts = NEWS.filter(n => isoDate(n.date)); if (arts.length) out.push({ ...ctx, '@type': 'ItemList', itemListElement: arts.map((n, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'NewsArticle', headline: n.title, description: n.lead, datePublished: isoDate(n.date), image: `${SITE.url}/${n.img}`, author: { '@id': ORG_ID }, publisher: { '@id': ORG_ID }, mainEntityOfPage: `${SITE.url}/news` } })) }); }
+  if (p.file === 'about.html') out.push({ ...ctx, '@type': 'AboutPage', url: `${SITE.url}/about`, name: p.title, about: { '@id': ORG_ID }, mainEntity: { '@id': ORG_ID } });
+  if (p.file === 'contact.html') out.push({ ...ctx, '@type': 'ContactPage', url: `${SITE.url}/contact`, name: p.title, about: { '@id': ORG_ID } });
+  if (p.crumbs) out.push({ ...ctx, '@type': 'BreadcrumbList', itemListElement: [['Home', ''], ...p.crumbs].map(([n, f], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE.url}/${f.replace(/\.html$/, '').replace(/^index$/, '')}` })) });
   return out.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
 };
+
+const ogImg = p => { const f = `img/og/${p.file.replace(/\.html$/, '')}.jpg`; return fs.existsSync(path.join(ROOT, f)) ? f : 'img/og/index.jpg'; };
 
 const layout = p => {
   const url = `${SITE.url}/${p.file === 'index.html' ? '' : p.file.replace(/\.html$/, '')}`;
@@ -145,10 +164,14 @@ const layout = p => {
 ${ARTIFACT ? `<meta name="claude:search" content="A multi-page corporate website concept for Karan Group, an African energy, logistics and agro group positioned on Speed, Skill and Scale. Visitors browse divisions, an animated Africa network map linking Dubai and Ahmedabad, a station finder, country pages, partner and career forms, leadership, CSR and news. Dark slate with teal and gold, Jost type.">\n` : ''}<meta name="description" content="${esc(p.desc)}">
 <link rel="canonical" href="${url}">
 ${alt}
-<meta property="og:type" content="website"><meta property="og:site_name" content="Karan Group"><meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE.url}/${p.ogImage || 'img/v-home-hero.webp'}">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="${p.id === '404' ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Karan Group"><meta property="og:locale" content="${({ fr: 'fr_FR', pt: 'pt_PT' })[p.lang] || 'en_GB'}">${['index.html', 'fr.html', 'pt.html'].includes(p.file) ? ['en_GB', 'fr_FR', 'pt_PT'].filter(l => l !== (({ fr: 'fr_FR', pt: 'pt_PT' })[p.lang] || 'en_GB')).map(l => `<meta property="og:locale:alternate" content="${l}">`).join('') : ''}
+<meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE.url}/${ogImg(p)}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(p.title)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(p.title)}"><meta name="twitter:description" content="${esc(p.desc)}"><meta name="twitter:image" content="${SITE.url}/${ogImg(p)}">
 <meta name="theme-color" content="#0F1318">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="icon" href="img/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&amp;display=swap">
 ${p.lcp ? `<link rel="preload" as="image" href="${p.lcp}" fetchpriority="high">` : ''}
@@ -162,8 +185,6 @@ ${header(p.file, p.lang || 'en')}
 ${p.body}
 </main>
 ${footer()}
-<script src="js/vendor/gsap.min.js" defer></script>
-<script src="js/vendor/ScrollTrigger.min.js" defer></script>
 <script type="module" src="js/main.js?v=${VERSION}"></script>
 </body>
 </html>`;
@@ -202,7 +223,7 @@ const finderMini = () => `<form class="finder" action="stations.html" method="ge
 const P = [];
 const page = o => P.push(o);
 
-page({ id: 'home', file: 'index.html', title: 'Karan Group · Energy, Logistics & Agro across Africa', desc: 'Karan Group powers Africa with fuel retail and importation, cross-border logistics and edible oil refining across 9 African nations, with offices in Dubai and India.', lcp: 'img/v-home-hero.webp',
+page({ id: 'home', file: 'index.html', title: 'Karan Group · Energy, Logistics & Agro across Africa', desc: 'Karan Group powers Africa with fuel retail and importation, cross-border logistics and edible oil refining in 9 African nations, run from Dubai.', lcp: 'img/v-home-hero.webp',
 body: `${hero({ media: vid('home-hero', { lcp: true }), k: 'Energy · Logistics · Agro', h1: 'Powering Africa.<br>Building futures.', lead: 'Fuel, logistics and edible oils across nine African nations, run from Dubai and Ahmedabad.', ctas: btn('stations.html', 'Find a station') + btn('partner.html', 'Partner with us', 'line') })}
 <section class="sec sec--tight" aria-label="Key figures"><div class="wrap">${kpis([[11, '', 'countries'], [N_STATIONS, '', 'Karan stations'], [300, '+', 'trucks in our fleet'], [1800, '+', 'people'], [300, 'M+', 'annual revenue (USD)', '$']])}</div></section>
 <section class="sec sec--flush" aria-labelledby="who-h"><div class="wrap narrow"><p class="kicker" data-reveal>Who we are</p><h2 id="who-h" class="manifesto" data-manifesto>Three colleagues, limited capital, boundless ambition. Today Karan <b>fuels</b>, <b>moves</b> and <b>feeds</b> communities across Africa.</h2></div></section>
@@ -251,7 +272,7 @@ ${sss(`${o.name}, the Karan way.`, ...o.sss)}
 ${o.sections}
 ${cta(o.ctaH, o.ctaL, o.ctaHref)}`, crumbs: [['Businesses', 'index.html'], [o.name, o.file]] });
 
-bizPage({ id: 'energy', file: 'energy.html', name: 'Karan Energy', title: 'Karan Energy · Fuel stations, bulk supply and importation', desc: `Karan Energy imports refined petroleum for nine African countries and runs ${N_STATIONS} Karan Petroleum stations, with bulk fuel for mining, agriculture, transport and manufacturing.`, lcp: 'img/v-energy.webp',
+bizPage({ id: 'energy', file: 'energy.html', name: 'Karan Energy', title: 'Karan Energy · Fuel stations, bulk supply and importation', desc: `Karan Energy imports refined fuel for nine African countries, runs 56 Karan Petroleum stations and supplies bulk diesel to mining and transport.`, lcp: 'img/v-energy.webp',
   heroMedia: vid('energy', { lcp: true }), k: '01 · Karan Energy', h1: 'Energy that keeps Africa moving.', lead: 'Retail, bulk and importation across the continent.', ctas: btn('partner.html#bulk', 'Get a bulk quote') + btn('stations.html', 'Find a station', 'line'),
   kpis: [[N_STATIONS, '', 'stations'], [9, '', 'countries served by imports'], [4, '', 'bulk sectors']],
   sss: ['Same-day bulk quotes; delivery or depot pickup.', 'Stations designed by our own engineers.', `${N_STATIONS} stations in six countries.`],
@@ -287,7 +308,7 @@ ${acc([['Beira, Mozambique', `<p>The first central refinery in central Mozambiqu
 <section class="sec" aria-labelledby="ref-h"><div class="wrap">${shead('Inside', 'Precision at every stage.', '', '', 'ref-h')}${gallery([['img/refinery-a.webp', 'Filter press'], ['img/refinery-b.webp', 'Control panel'], ['img/refinery-d.webp', 'Processing equipment'], ['img/aura.webp', 'Aura soya oil'], ['img/warehouse.webp', 'Warehouse'], ['img/beira.webp', 'Beira refinery']])}</div></section>`,
   ctaH: 'Stock Karan oils.', ctaL: 'Become a distributor', ctaHref: 'partner.html#aura' });
 
-bizPage({ id: 'fueling-africa', file: 'fueling-africa.html', name: 'Fueling Africa', title: 'Fueling Africa · Midstream fuel distribution', desc: 'Fueling Africa distributes fuel from loading points in Mozambique, Tanzania and Zimbabwe to the DRC, Zambia, Zimbabwe, Rwanda and Malawi, targeting 250 million litres a year.', lcp: 'img/tanker-sunset.webp',
+bizPage({ id: 'fueling-africa', file: 'fueling-africa.html', name: 'Fueling Africa', title: 'Fueling Africa · Midstream fuel distribution', desc: 'Fueling Africa distributes fuel by road and rail from loading points in Mozambique, Tanzania and Zimbabwe, targeting 250 million litres a year.', lcp: 'img/tanker-sunset.webp',
   heroMedia: heroImg('img/tanker-sunset.webp'), k: '04 · Fueling Africa', h1: 'Energy access for growth.', lead: 'Reliable, cost-effective midstream supply.', ctas: btn('partner.html#bulk', 'Partner with us'),
   kpis: [[250, 'M', 'litres a year (goal)'], [3, '', 'loading countries'], [5, '', 'service regions']],
   sss: ['Real-time tracking for uninterrupted supply.', 'Hedging keeps prices stable.', 'Namibia and Botswana next.'],
@@ -321,7 +342,7 @@ ${cta()}` });
 COUNTRIES.forEach(c => {
   const sts = STATIONS.filter(s => s[0] === c.n), offs = OFFICES.filter(o => o[0] === c.n);
   const label = c.n === 'UAE' ? 'Dubai, UAE' : c.n === 'India' ? 'Ahmedabad, India' : c.n;
-  page({ id: 'country', file: slugFile(c), title: `Karan Group in ${label}`, desc: `${c.role} ${sts.length ? `${sts.length} Karan stations. ` : ''}Contact the ${c.n} team.`, lcp: c.img, crumbs: [['Karan Global', 'global.html'], [c.n, slugFile(c)]],
+  page({ id: 'country', file: slugFile(c), title: sts.length ? `Karan Petroleum stations in ${label} · Karan Group` : `Karan Group in ${label} · ${c.biz[0]}`, desc: clampDesc(`${c.role} ${sts.length ? `${sts.length} Karan Petroleum station${sts.length > 1 ? 's' : ''} in ${[...new Set(sts.map(x => x[2]))].slice(0, 3).join(', ')}. ` : ''}Offices, contacts and businesses of Karan Group in ${label}: ${c.biz.join(', ').toLowerCase()}.`), lcp: c.img, crumbs: [['Karan Global', 'global.html'], [c.n, slugFile(c)]],
   body: `${hero({ media: heroImg(c.img), k: c.n === 'UAE' ? 'Strategic head office' : c.n === 'India' ? 'Back-office support' : 'Country', h1: c.n === 'UAE' || c.n === 'India' ? label : `Karan in ${c.n}.`, lead: c.role, crumbs: [['Karan Global', 'global.html'], [c.n, slugFile(c)]], size: 'sub', ctas: btn('contact.html', `Contact the ${c.n === 'UAE' ? 'Dubai' : c.n === 'India' ? 'Ahmedabad' : c.n} team`) })}
 <section class="sec sec--tight" aria-label="Overview"><div class="wrap"><div class="country-top"><img src="img/flag-${c.flag}.webp" alt="Flag of ${c.n}" width="120" height="72"><ul class="chips chips--dark">${c.biz.map(b => `<li>${b}</li>`).join('')}</ul></div>${kpis([[sts.length || offs.length, '', sts.length ? 'Karan stations' : `office${offs.length > 1 ? 's' : ''}`]])}<p class="note">Languages: ${c.lang}</p></div></section>
 <section class="sec" aria-labelledby="cd-h"><div class="wrap narrow"><h2 id="cd-h" class="sr">Details</h2>${acc([...(sts.length ? [[`Stations (${sts.length})`, `<ul class="stations stations--compact">${sts.map(stationCard).join('')}</ul><p><a href="stations.html?country=${encodeURIComponent(c.n)}">Open the station finder</a></p>`]] : []), [`Office${offs.length > 1 ? 's' : ''}`, `<div class="offices">${offs.map(officeCard).join('')}</div>`], ['Businesses', `<ul class="ticks">${c.biz.map(b => `<li>${b}</li>`).join('')}</ul>`]])}</div></section>
@@ -357,14 +378,14 @@ ${split({ src: 'img/csr-kids2.webp', alt: 'Children at Chikuku Orphanage', k: 'K
 <section class="sec" aria-labelledby="cg-h"><div class="wrap">${shead('Gallery', 'Moments that matter.', '', '', 'cg-h')}${gallery([['img/csr-meal.webp', 'Meal programme'], ['img/csr-kids.webp', 'Students celebrating'], ['img/csr-school.webp', 'School building'], ['img/csr-meal2.webp', 'Volunteers with students'], ['img/school-05.webp', 'Classroom'], ['img/csr-j.webp', 'Lunch with the children'], ['img/csr-k.webp', 'Food donation'], ['img/school-01.webp', 'School community'], ['img/csr-kids2.webp', 'Children with gifts']])}</div></section>
 ${cta('Grow together.', 'Partner on CSR')}` });
 
-page({ id: 'news', file: 'news.html', title: 'News & media · Karan Group', desc: 'Station openings in Mufulira, Batoka and Sinda, our 6th Annual Event, Karan X fuel delivery and community stories from Karan Group.', lcp: 'img/muf-1.webp', crumbs: [['News', 'news.html']],
+page({ id: 'news', file: 'news.html', title: 'News & media · Station openings and stories · Karan Group', desc: 'Station openings in Mufulira, Batoka and Sinda, our 6th Annual Event, Karan X fuel delivery and community stories from Karan Group.', lcp: 'img/muf-1.webp', crumbs: [['News', 'news.html']],
 body: `${hero({ media: heroImg('img/muf-1.webp'), k: 'News & media', h1: 'Expanding our footprint.', lead: 'A new station in Mufulira, Zambia.', crumbs: [['News', 'news.html']], size: 'sub' })}
 <section class="sec" aria-labelledby="all-h"><div class="wrap">${shead('Latest', 'From across the group.', '', '', 'all-h')}${newsCards(NEWS)}</div></section>
 <section class="sec" aria-labelledby="nf-h"><div class="wrap">${shead('Films', 'Watch.', '', '', 'nf-h')}<div class="films">${film({ name: 'journey-b', title: 'The Karan Group Journey', sub: '2:27', href: SITE.youtube.journey })}${film({ name: 'batoka-crowd', title: 'Batoka station launch', sub: '1:54', href: SITE.youtube.batoka })}</div></div></section>
 <section class="sec" aria-labelledby="mk-h"><div class="wrap narrow"><div class="panel" data-reveal><div><h2 id="mk-h" class="h-m">Media kit</h2><p>Logos, company profile and fact sheet, from the MD Office.</p></div>${btn('contact.html', 'Request media kit')}</div></div></section>
 ${cta()}` });
 
-page({ id: 'contact', file: 'contact.html', title: 'Contact Karan Group', desc: 'Contact Karan Group: head office in Dubai, offices across Africa and India. Bulk fuel, retail, logistics, Aura oils, suppliers, careers and media enquiries.', lcp: 'img/station-dusk.webp', crumbs: [['Contact', 'contact.html']],
+page({ id: 'contact', file: 'contact.html', title: 'Contact Karan Group · Dubai head office and Africa offices', desc: 'Contact Karan Group: head office in Dubai, offices across Africa and India. Bulk fuel, retail, logistics, Aura oils, suppliers, careers and media enquiries.', lcp: 'img/station-dusk.webp', crumbs: [['Contact', 'contact.html']],
 body: `${hero({ media: heroImg('img/station-dusk.webp'), k: 'Get in touch', h1: 'Let’s talk.', lead: 'Your enquiry goes straight to the right team.', crumbs: [['Contact', 'contact.html']], size: 'sub' })}
 <section class="sec" aria-labelledby="ct-h"><div class="wrap"><div class="split split--form"><div class="split__text"><h2 id="ct-h" class="h-m">Strategic head office, Dubai</h2><address class="lead">${SITE.hq}</address><p><a class="bigtel" href="tel:${tel(SITE.phone)}">${SITE.phone}</a></p><dl class="facts"><div><dt>Zambia office</dt><dd>P.O. Box 34360, Plot 20429C, Mass Media, Lusaka</dd></div><div><dt>Karan X fuel delivery</dt><dd><a href="tel:+260573211571">+260 573 211 571</a></dd></div><div id="speak-up"><dt>Speak-Up line</dt><dd>A confidential channel for conduct concerns. Details to be published.</dd></div></dl></div>
 ${form('contact', [['Full name', 'text', 1, 'name'], ['Email', 'email', 1, 'email'], ['Phone', 'tel', 0, 'tel'], ['Country', 'country', 1], ['Enquiry type', ['Bulk fuel', 'Retail & stations', 'Logistics', 'Agro & Aura', 'Supplier', 'Careers', 'Media', 'Complaint'], 1], ['Message', 'textarea', 1]], 'Send enquiry')}</div></div></section>
@@ -380,8 +401,8 @@ ${sss(t.sssH, t.s1, t.s2, t.s3).replace('The Karan way', t.way)}
 ${mapSection(t.mapH, t.mapL).replace('Karan Global', 'Karan Global')}
 <section class="sec" aria-labelledby="note-h"><div class="wrap narrow"><div class="panel" data-reveal><div><h2 id="note-h" class="h-m">${t.noteH}</h2><p>${t.note}</p></div>${btn('index.html', 'English', 'dark')}</div></div></section>
 ${cta(t.ctaH, t.ctaL)}` });
-intl('fr', { title: 'Karan Group · Énergie, logistique et agro en Afrique', desc: 'Karan Group alimente l’Afrique : distribution de carburant, logistique transfrontalière et raffinage d’huiles alimentaires dans 9 pays africains, avec des bureaux à Dubaï et en Inde.', k: 'Énergie · Logistique · Agro', h1: 'Propulser l’Afrique.<br>Bâtir l’avenir.', lead: 'Carburant, logistique et huiles alimentaires dans neuf pays africains, depuis Dubaï et Ahmedabad.', find: 'Trouver une station', partner: 'Devenir partenaire', kpiLabel: 'Chiffres clés', k1: 'pays', k2: 'stations Karan', k3: 'camions', k4: 'collaborateurs', bizK: 'Nos activités', bizH: 'Quatre activités. Une chaîne.', b1: 'Importation, 50+ stations et vente en gros.', b2: 'Notre propre flotte de 300+ camions.', b3: 'Raffineries à Lusaka et Beira.', b4: 'Distribution midstream par route et rail.', way: 'La méthode Karan', sssH: 'Vitesse. Savoir-faire. Échelle.', s1: '<b>L’efficacité d’abord.</b> Décisions rapides, exécution rapide.', s2: '<b>Travailler intelligemment.</b> Technologie et sécurité.', s3: '<b>Conçu pour grandir.</b> 1 000 camions d’ici 2027.', mapH: 'Un réseau, onze pays.', mapL: 'Stratégie à Dubaï, support à Ahmedabad, opérations dans neuf pays africains.', noteH: 'Version française', note: 'Les autres pages sont pour l’instant en anglais.', ctaH: 'Grandissons ensemble.', ctaL: 'Nous contacter' });
-intl('pt', { title: 'Karan Group · Energia, logística e agro em África', desc: 'O Karan Group abastece África com retalho e importação de combustível, logística transfronteiriça e refinação de óleos alimentares em 9 países africanos, com escritórios no Dubai e na Índia.', k: 'Energia · Logística · Agro', h1: 'A energizar África.<br>A construir futuros.', lead: 'Combustível, logística e óleos alimentares em nove países africanos, a partir do Dubai e de Ahmedabad.', find: 'Encontrar posto', partner: 'Seja parceiro', kpiLabel: 'Números-chave', k1: 'países', k2: 'postos Karan', k3: 'camiões', k4: 'colaboradores', bizK: 'Os nossos negócios', bizH: 'Quatro negócios. Uma cadeia.', b1: 'Importação, 50+ postos e vendas a granel.', b2: 'A nossa própria frota de 300+ camiões.', b3: 'Refinarias em Lusaka e na Beira.', b4: 'Distribuição midstream por estrada e ferrovia.', way: 'O método Karan', sssH: 'Velocidade. Competência. Escala.', s1: '<b>Eficiência primeiro.</b> Decisões e execução rápidas.', s2: '<b>Trabalho inteligente.</b> Tecnologia e segurança.', s3: '<b>Feito para crescer.</b> 1 000 camiões até 2027.', mapH: 'Uma rede, onze países.', mapL: 'Estratégia no Dubai, apoio em Ahmedabad, operações em nove países africanos.', noteH: 'Versão portuguesa', note: 'As restantes páginas estão, por agora, em inglês.', ctaH: 'Vamos crescer juntos.', ctaL: 'Fale connosco' });
+intl('fr', { title: 'Karan Group · Énergie, logistique et agro en Afrique', desc: 'Karan Group alimente l’Afrique : carburant, logistique transfrontalière et huiles alimentaires dans 9 pays africains, depuis Dubaï.', k: 'Énergie · Logistique · Agro', h1: 'Propulser l’Afrique.<br>Bâtir l’avenir.', lead: 'Carburant, logistique et huiles alimentaires dans neuf pays africains, depuis Dubaï et Ahmedabad.', find: 'Trouver une station', partner: 'Devenir partenaire', kpiLabel: 'Chiffres clés', k1: 'pays', k2: 'stations Karan', k3: 'camions', k4: 'collaborateurs', bizK: 'Nos activités', bizH: 'Quatre activités. Une chaîne.', b1: 'Importation, 50+ stations et vente en gros.', b2: 'Notre propre flotte de 300+ camions.', b3: 'Raffineries à Lusaka et Beira.', b4: 'Distribution midstream par route et rail.', way: 'La méthode Karan', sssH: 'Vitesse. Savoir-faire. Échelle.', s1: '<b>L’efficacité d’abord.</b> Décisions rapides, exécution rapide.', s2: '<b>Travailler intelligemment.</b> Technologie et sécurité.', s3: '<b>Conçu pour grandir.</b> 1 000 camions d’ici 2027.', mapH: 'Un réseau, onze pays.', mapL: 'Stratégie à Dubaï, support à Ahmedabad, opérations dans neuf pays africains.', noteH: 'Version française', note: 'Les autres pages sont pour l’instant en anglais.', ctaH: 'Grandissons ensemble.', ctaL: 'Nous contacter' });
+intl('pt', { title: 'Karan Group · Energia, logística e agro em África', desc: 'O Karan Group abastece África com combustível, logística transfronteiriça e óleos alimentares em 9 países africanos, a partir do Dubai.', k: 'Energia · Logística · Agro', h1: 'A energizar África.<br>A construir futuros.', lead: 'Combustível, logística e óleos alimentares em nove países africanos, a partir do Dubai e de Ahmedabad.', find: 'Encontrar posto', partner: 'Seja parceiro', kpiLabel: 'Números-chave', k1: 'países', k2: 'postos Karan', k3: 'camiões', k4: 'colaboradores', bizK: 'Os nossos negócios', bizH: 'Quatro negócios. Uma cadeia.', b1: 'Importação, 50+ postos e vendas a granel.', b2: 'A nossa própria frota de 300+ camiões.', b3: 'Refinarias em Lusaka e na Beira.', b4: 'Distribuição midstream por estrada e ferrovia.', way: 'O método Karan', sssH: 'Velocidade. Competência. Escala.', s1: '<b>Eficiência primeiro.</b> Decisões e execução rápidas.', s2: '<b>Trabalho inteligente.</b> Tecnologia e segurança.', s3: '<b>Feito para crescer.</b> 1 000 camiões até 2027.', mapH: 'Uma rede, onze países.', mapL: 'Estratégia no Dubai, apoio em Ahmedabad, operações em nove países africanos.', noteH: 'Versão portuguesa', note: 'As restantes páginas estão, por agora, em inglês.', ctaH: 'Vamos crescer juntos.', ctaL: 'Fale connosco' });
 
 page({ id: '404', file: '404.html', title: 'Page not found · Karan Group', desc: 'This page could not be found.', body: `<section class="sec notfound" aria-labelledby="h1"><div class="wrap narrow"><p class="kicker">404</p><h1 id="h1" class="display">This road doesn’t go anywhere.</h1><p class="lead">The page may have moved.</p><div class="cta-row">${btn('index.html', 'Go home')}${btn('stations.html', 'Find a station', 'line')}</div></div></section>` });
 
@@ -391,6 +412,10 @@ fs.mkdirSync(DIST, { recursive: true });
 for (const p of P) fs.writeFileSync(path.join(DIST, p.file), layout(p));
 const copy = (src, dst = src) => fs.cpSync(path.join(ROOT, src), path.join(DIST, dst), { recursive: true });
 ['css', 'js', 'img', 'videos', 'logo.svg', 'map.json', 'vercel.json', 'robots.txt'].forEach(f => fs.existsSync(path.join(ROOT, f)) && copy(f));
-const urls = P.filter(p => p.id !== '404').map(p => `<url><loc>${SITE.url}/${p.file === 'index.html' ? '' : p.file.replace('.html', '')}</loc></url>`).join('');
-fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
+const TODAY = new Date().toISOString().slice(0, 10);
+const loc = f => `${SITE.url}/${f === 'index.html' ? '' : f.replace('.html', '')}`;
+const trio = ['index.html', 'fr.html', 'pt.html'];
+const urls = P.filter(p => p.id !== '404').map(p => `<url><loc>${loc(p.file)}</loc><lastmod>${TODAY}</lastmod>${trio.includes(p.file) ? [['en', 'index.html'], ['fr', 'fr.html'], ['pt', 'pt.html'], ['x-default', 'index.html']].map(([l, f]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${loc(f)}"/>`).join('') : ''}<changefreq>${p.file === 'news.html' || p.file === 'careers.html' ? 'weekly' : 'monthly'}</changefreq><priority>${p.file === 'index.html' ? '1.0' : p.id === 'country' ? '0.6' : '0.8'}</priority></url>`).join('\n');
+fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`);
+fs.writeFileSync(path.join(DIST, 'site.webmanifest'), JSON.stringify({ name: 'Karan Group', short_name: 'Karan', start_url: '/', display: 'browser', background_color: '#0F1318', theme_color: '#0F1318', icons: [{ src: '/img/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/img/icon-512.png', sizes: '512x512', type: 'image/png' }] }, null, 2));
 console.log(`Built ${P.length} pages into dist/ ${ARTIFACT ? '(artifact)' : '(production)'}`);

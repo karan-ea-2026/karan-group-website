@@ -4,6 +4,9 @@ import { $$, observe, on, cleanup, RM, SAVE_DATA } from './util.js';
 
 export function media() {
   const vids = $$('video[data-src]');
+  /* posters below the first screen load only when their video comes near */
+  const posters = $$('video[data-poster]');
+  observe(posters, (e, io) => { if (!e.isIntersecting) return; io.unobserve(e.target); e.target.poster = e.target.dataset.poster; }, { rootMargin: '600px 0px' });
   if (!vids.length) return;
   const still = RM() || SAVE_DATA();
   const load = v => {

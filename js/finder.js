@@ -6,7 +6,10 @@ const slug = c => c.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 /* Home-page mini finder: production uses ?country=&q=; the artifact build passes #in-<country> */
 export function finderMini() {
-  const f = $('[data-finder-mini]'); if (!f || !ART()) return;
+  const f = $('[data-finder-mini]'); if (!f) return;
+  /* the home map follows the country picked here */
+  on(f.elements.country, 'change', () => document.dispatchEvent(new CustomEvent('karan:map', { detail: { country: f.elements.country.value } })));
+  if (!ART()) return;
   on(f, 'submit', e => {
     e.preventDefault();
     try { sessionStorage.setItem('karan-q', f.elements.q?.value || ''); } catch (err) {}

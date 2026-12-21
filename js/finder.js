@@ -38,6 +38,15 @@ export function finder() {
   });
   on(document, 'karan:pin', e => items.forEach(li => li.classList.toggle('is-on', +($('[data-map-i]', li)?.dataset.mapI) === e.detail.index)));
 
+  /* phones: show the first 12 matching stations, with a button for the rest */
+  const small = matchMedia('(max-width: 760px)');
+  let expanded = false;
+  const more = document.createElement('p'); more.className = 'stations-more';
+  const moreBtn = document.createElement('button'); moreBtn.type = 'button'; moreBtn.className = 'btn btn--line'; more.append(moreBtn);
+  list.after(more);
+  on(moreBtn, 'click', () => { expanded = true; render(false); });
+  on(small, 'change', () => render(false));
+
   const render = (announce = true) => {
     sel.value = state.country; q.value = state.q;
     const needle = state.q.trim().toLowerCase();
@@ -48,6 +57,10 @@ export function finder() {
     });
     bars.forEach(b => b.setAttribute('aria-pressed', b.dataset.country === state.country));
     list.classList.toggle('is-empty', n === 0);
+    let shown = 0;
+    items.forEach(li => { if (li.hidden) { li.removeAttribute('data-cap'); return; } shown++; li.toggleAttribute('data-cap', small.matches && !expanded && shown > 12); });
+    more.hidden = !(small.matches && !expanded && n > 12);
+    moreBtn.textContent = `Show all ${n} stations`;
     mapCountry();
     if (count && announce) count.textContent = n
       ? `Showing ${n} of ${total} stations${state.country ? ' in ' + state.country : ''}${needle ? ` matching “${state.q.trim()}”` : ''}`
@@ -60,7 +73,7 @@ export function finder() {
     state.q ? u.searchParams.set('q', state.q) : u.searchParams.delete('q');
     try { history.replaceState(null, '', u); } catch (e) { /* sandboxed viewers may block this */ }
   };
-  on(form, 'submit', e => { e.preventDefault(); state.country = sel.value; state.q = q.value; render(); sync(); });
+  on(form, 'submit', e => { e.preventDefault(); expanded = false; state.country = sel.value; state.q = q.value; render(); sync(); });
   on(sel, 'change', () => { state.country = sel.value; render(); sync(); });
   let t; on(q, 'input', () => { clearTimeout(t); t = setTimeout(() => { state.q = q.value; render(); sync(); }, 250); });
   bars.forEach(b => on(b, 'click', () => { state.country = state.country === b.dataset.country ? '' : b.dataset.country; render(); sync(); }));

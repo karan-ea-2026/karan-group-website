@@ -136,3 +136,19 @@ export function apply(initForms) {
     initForms(body); openDialog(modal, b);
   }));
 }
+
+/* ---------- phones: hint that card rows can be swiped ---------- */
+export function swipeHints() {
+  const mq = matchMedia('(max-width: 760px)');
+  const apply = () => {
+    $$('.swipe-hint').forEach(h => h.remove());
+    if (!mq.matches) return;
+    $$('.cards, .films, .news, .offices').forEach(row => {
+      if (row.scrollWidth <= row.clientWidth + 8 || row.children.length < 2) return;
+      const h = document.createElement('p'); h.className = 'swipe-hint'; h.setAttribute('aria-hidden', 'true');
+      h.textContent = `Swipe for more · ${row.children.length}`;
+      row.before(h);
+    });
+  };
+  apply(); on(mq, 'change', apply);
+}

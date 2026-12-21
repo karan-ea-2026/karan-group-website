@@ -95,15 +95,16 @@ function chapters(G) {
   const ch = $('[data-chap]'); if (!ch) return;
   ch.classList.add('pinned'); cleanup(() => ch.classList.remove('pinned'));
   const sc = $$('.scene', ch), ix = $$('.ix span', ch);
-  sc.forEach((s, i) => { if (i) G.set(s, { clipPath: 'inset(100% 0% 0% 0%)' }); G.set($$('.ln i,.fact', s), { yPercent: 110, opacity: 0 }); G.set($$('.big .ch', s), { opacity: 0 }); });
-  const tl = G.timeline({ scrollTrigger: { trigger: ch, start: 'top top', end: () => '+=' + innerHeight * 5.5, pin: true, scrub: 1.6, anticipatePin: 1, invalidateOnRefresh: true,
+  const small = innerWidth <= 760;   /* phones: shorter sequence, first chapter visible on arrival */
+  sc.forEach((s, i) => { if (i) G.set(s, { clipPath: 'inset(100% 0% 0% 0%)' }); if (small && !i) return; G.set($$('.ln i,.fact', s), { yPercent: 110, opacity: 0 }); G.set($$('.big .ch', s), { opacity: 0 }); });
+  const tl = G.timeline({ scrollTrigger: { trigger: ch, start: 'top top', end: () => '+=' + innerHeight * (small ? 3.2 : 5.5), pin: true, scrub: 1.6, anticipatePin: 1, invalidateOnRefresh: true,
     onUpdate: s => { const k = Math.min(2, Math.floor(s.progress * 3)); ix.forEach((e, i) => e.classList.toggle('on', i === k)); } } });
   sc.forEach((s, i) => {
     if (i) tl.to(s, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power2.inOut' }).fromTo($('video', s), { scale: 1.3 }, { scale: 1, duration: 1.8, ease: 'power2.out' }, '<');
-    tl.fromTo($$('.big .ch', s), LETTER[i], { ...SHOWN, duration: .9, stagger: .08, ease: 'expo.out' })
+    if (!(small && !i)) tl.fromTo($$('.big .ch', s), LETTER[i], { ...SHOWN, duration: .9, stagger: .08, ease: 'expo.out' })
       .to($$('.ln i', s), { yPercent: 0, opacity: 1, duration: .65, stagger: .45 })
-      .to($('.fact', s), { yPercent: 0, opacity: 1, duration: .5 })
-      .to({}, { duration: 1 });
+      .to($('.fact', s), { yPercent: 0, opacity: 1, duration: .5 });
+    tl.to({}, { duration: small ? .6 : 1 });
     if (i < 2) tl.to($('.cap', s), { opacity: 0, y: -60, duration: .65 });
   });
 }

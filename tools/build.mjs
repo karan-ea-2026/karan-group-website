@@ -81,7 +81,7 @@ const header = (file, lang) => `<a class="skip" href="#main">Skip to content</a>
     <nav class="langs" aria-label="Language"><ul>${LANGS.map(([code, short, full, href]) => `<li><a href="${href}" hreflang="${code}" lang="${code}" title="${full}"${code === lang ? ' aria-current="true"' : ''}>${short}</a></li>`).join('')}</ul></nav>
   </div></div>
   <div class="wrap nav">
-    <a class="nav__logo" href="index.html"><img src="logo.svg" alt="Karan Group home" width="368" height="142"></a>
+    <a class="nav__logo" href="index.html" aria-label="Karan Group home"><img class="logo-l" src="logo.svg" alt="" width="368" height="142"><img class="logo-d" src="img/logo-dark.svg" alt="" width="368" height="142"></a>
     <nav class="nav__menu" aria-label="Main"><ul>
       <li><a href="about.html"${file === 'about.html' ? ' aria-current="page"' : ''}>About</a></li>
       <li class="mega" data-mega><button type="button" aria-expanded="false" aria-controls="mega-panel"${BIZ.some(b => b[0] === file) ? ' class="is-current"' : ''}>Businesses${ic('chev')}</button>
@@ -94,7 +94,7 @@ const header = (file, lang) => `<a class="skip" href="#main">Skip to content</a>
   <div class="hdr__progress" aria-hidden="true"></div>
 </header>
 <dialog class="drawer" id="drawer" aria-label="Menu">
-  <div class="drawer__top"><img src="logo.svg" alt="" width="368" height="142"><button type="button" class="iconbtn" aria-label="Close menu" data-close>${ic('close')}</button></div>
+  <div class="drawer__top"><img class="logo-l" src="logo.svg" alt="" width="368" height="142"><img class="logo-d" src="img/logo-dark.svg" alt="" width="368" height="142"><button type="button" class="iconbtn" aria-label="Close menu" data-close>${ic('close')}</button></div>
   <nav aria-label="Mobile"><ul>
     <li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li>${BIZ.map(b => `<li><a href="${b[0]}">${b[1]}</a></li>`).join('')}
     ${NAV.slice(1).map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}<li><a href="partner.html">Partner with us</a></li><li><a href="contact.html">Contact</a></li>
@@ -103,7 +103,7 @@ const header = (file, lang) => `<a class="skip" href="#main">Skip to content</a>
 
 const footer = () => `<footer class="ftr">
   <div class="wrap ftr__grid">
-    <div class="ftr__brand"><img src="logo.svg" alt="Karan Group" width="368" height="142" loading="lazy"><p>Fuel, logistics and edible oils across Africa.</p><p class="ftr__motto">Speed. Skill. <span>Scale.</span></p></div>
+    <div class="ftr__brand"><img src="img/logo-dark.svg" alt="Karan Group" width="368" height="142" loading="lazy"><p>Fuel, logistics and edible oils across Africa.</p><p class="ftr__motto">Speed. Skill. <span>Scale.</span></p></div>
     <nav class="ftr__col" aria-label="Businesses"><h2>Businesses</h2><ul>${BIZ.map(b => `<li><a href="${b[0]}">${b[1]}</a></li>`).join('')}<li><a href="stations.html">Find a station</a></li></ul></nav>
     <nav class="ftr__col" aria-label="Company"><h2>Company</h2><ul><li><a href="about.html">About &amp; leadership</a></li><li><a href="global.html">Karan Global</a></li><li><a href="csr.html">CSR</a></li><li><a href="news.html">News &amp; media</a></li><li><a href="careers.html">Careers</a></li></ul></nav>
     <nav class="ftr__col" aria-label="Partners"><h2>Partner with us</h2><ul>${Object.entries(PARTNER).map(([k, p]) => `<li><a href="partner.html#${k}">${p.title}</a></li>`).join('')}</ul></nav>
@@ -169,7 +169,7 @@ ${alt}
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE.url}/${ogImg(p)}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(p.title)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(p.title)}"><meta name="twitter:description" content="${esc(p.desc)}"><meta name="twitter:image" content="${SITE.url}/${ogImg(p)}">
-<meta name="theme-color" content="#0F1318">
+<meta name="theme-color" content="#F4F8F8">
 <link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="icon" href="img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

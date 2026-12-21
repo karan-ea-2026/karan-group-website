@@ -88,7 +88,7 @@ const header = (file, lang) => `<a class="skip" href="#main">Skip to content</a>
         <div class="mega__panel" id="mega-panel"><ul>${BIZ.map(b => `<li><a href="${b[0]}"${b[0] === file ? ' aria-current="page"' : ''}>${img(b[3], '')}<span class="mega__t">${b[1]}</span><span class="mega__s">${b[2]}</span></a></li>`).join('')}</ul></div></li>
       ${NAV.slice(1).map(([h, l]) => `<li><a href="${h}"${h === file || (h === 'global.html' && file.startsWith('country-')) ? ' aria-current="page"' : ''}>${l}</a></li>`).join('')}
     </ul></nav>
-    <a class="btn btn--gold btn--sm nav__cta" href="partner.html"><span>Partner with us</span></a>
+    <a class="btn btn--gold btn--sm nav__cta" href="partner.html#bulk"><span>Get Bulk Quote</span></a>
     <button class="nav__burger" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false" data-open="drawer">${ic('menu')}</button>
   </div>
   <div class="hdr__progress" aria-hidden="true"></div>
@@ -97,7 +97,7 @@ const header = (file, lang) => `<a class="skip" href="#main">Skip to content</a>
   <div class="drawer__top"><img src="logo.svg" alt="" width="368" height="142"><button type="button" class="iconbtn" aria-label="Close menu" data-close>${ic('close')}</button></div>
   <nav aria-label="Mobile"><ul>
     <li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li>${BIZ.map(b => `<li><a href="${b[0]}">${b[1]}</a></li>`).join('')}
-    ${NAV.slice(1).map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}<li><a href="partner.html">Partner with us</a></li><li><a href="contact.html">Contact</a></li>
+    ${NAV.slice(1).map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}<li><a href="partner.html#bulk">Get Bulk Quote</a></li><li><a href="contact.html">Contact</a></li>
   </ul></nav>
 </dialog>`;
 

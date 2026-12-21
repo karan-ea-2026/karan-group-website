@@ -50,7 +50,7 @@ export function gsapMotion() {
   /* manifesto: words brighten as you read */
   $$('[data-manifesto]').forEach(m => {
     const words = splitWords(m, true);
-    G.fromTo(words, { opacity: 0.6 }, { opacity: 1, ease: 'none', stagger: 0.12, scrollTrigger: { trigger: m, start: 'top 80%', end: 'bottom 45%', scrub: 1.2 } });
+    G.fromTo(words, { opacity: 0.82 }, { opacity: 1, ease: 'none', stagger: 0.12, scrollTrigger: { trigger: m, start: 'top 80%', end: 'bottom 45%', scrub: 1.2 } });
   });
 
   /* Speed / Skill / Scale panels: restored from the earlier version */

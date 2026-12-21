@@ -1,4 +1,4 @@
-# Karan Group website (v2: calm motion, modular build)
+# Karan Group website — light theme
 
 Static multi-page site. No framework, no runtime dependencies except GSAP + ScrollTrigger (vendored, ~70 KB gz, used only for pinned chapters and scroll-scrubbed text).
 

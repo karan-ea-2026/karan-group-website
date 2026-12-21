@@ -8,14 +8,14 @@ import { maps } from './map.js';
 import { stationMap } from './smap.js';
 import { chat } from './chat.js';
 import { reveals, counters, gsapMotion } from './motion.js';
-import { fantasy, oilCursor } from './fx.js';
+import { fantasy } from './fx.js';
 import { themeSwitch } from './theme.js';
 
 const run = fn => { try { fn(); } catch (e) { console.error('[karan]', fn.name, e); } };
 
 run(themeSwitch); run(header); run(menus); run(dialogs); run(lightbox); run(tabs); run(filters); run(rails); run(swipeHints);
 run(() => initForms()); run(() => apply(initForms)); run(finder); run(finderMini); run(media); run(stationMap); run(maps); run(chat);
-run(fantasy); run(oilCursor);
+run(fantasy);
 run(reveals); run(counters);
 /* The animation library only drives effects below the first screen, so it loads after the page
    has finished loading and never competes with the first paint. */

@@ -864,3 +864,17 @@ html.has-nozzle input, html.has-nozzle textarea, html.has-nozzle select { cursor
 .bgfx__d { background: radial-gradient(closest-side, rgba(127,227,230,.16), rgba(127,227,230,0)); }
 .bgfx::after { background: linear-gradient(115deg, transparent 30%, rgba(249,186,25,.06) 42%, rgba(255,255,255,.35) 47%, rgba(33,136,140,.05) 53%, transparent 64%); }
 body::after { opacity: .025; mix-blend-mode: multiply; }
+
+/* Station map: one country chosen, the rest step back */
+.smap__pin { transition: opacity .6s var(--ease); }
+.smap__pin.is-off { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .6s var(--ease), visibility 0s .6s; }
+.smap__ops path, .smap__clabels text { transition: fill .6s var(--ease), opacity .6s var(--ease); }
+.smap.is-filtered .smap__ops path:not(.is-on) { fill: #F1F5F5; stroke: rgba(33,136,140,.35); }
+.smap.is-filtered .smap__ops path.is-on { fill: #D2ECEC; stroke: #17777B; stroke-width: 2px; }
+.smap.is-filtered .smap__clabels text:not(.is-on) { opacity: .25; }
+.smap.is-filtered .smap__clabels text.is-on { fill: #17777B; font-weight: 600; }
+.sec .finder + .smap { margin-top: 28px; }
+
+/* Footer word: visible brand watermark on the light page */
+.ftr__word { background: linear-gradient(100deg, rgba(23,119,123,.30), rgba(23,119,123,.16) 55%, rgba(245,185,27,.34)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ftr__word::after { color: rgba(245,185,27,.6); }

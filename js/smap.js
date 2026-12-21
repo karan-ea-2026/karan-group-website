@@ -22,7 +22,8 @@ export function stationMap() {
     build();
   };
 
-  let vb = { ...HOME }, svg, pinsG, labelsG, anim = 0, active = -1;
+  const sel = root.closest('section')?.querySelector('select[name="country"]');
+  let vb = { ...HOME }, svg, pinsG, labelsG, opsG, anim = 0, active = -1, only = '';
   const pins = [];
 
   function build() {
@@ -31,10 +32,10 @@ export function stationMap() {
     if (data) {
       const g = el('g', { class: 'smap__land' }, svg);
       data.base.forEach(d => el('path', { d }, g));
-      const hg = el('g', { class: 'smap__ops' }, svg);
+      const hg = opsG = el('g', { class: 'smap__ops' }, svg);
       Object.entries(data.hi).forEach(([n, v]) => { if (n !== 'UAE' && n !== 'India') el('path', { d: v.d, 'data-c': n }, hg); });
       labelsG = el('g', { class: 'smap__clabels', 'aria-hidden': 'true' }, svg);
-      Object.entries(data.hi).forEach(([n, v]) => { if (n === 'UAE' || n === 'India') return; const t = el('text', { x: v.cx, y: v.cy, 'text-anchor': 'middle' }, labelsG); t.textContent = n === 'DRC' ? 'DR CONGO' : n.toUpperCase(); });
+      Object.entries(data.hi).forEach(([n, v]) => { if (n === 'UAE' || n === 'India') return; const t = el('text', { x: v.cx, y: v.cy, 'text-anchor': 'middle' }, labelsG); t.dataset.c = n; t.textContent = n === 'DRC' ? 'DR CONGO' : n.toUpperCase(); });
     }
     pinsG = el('g', { class: 'smap__pins' }, svg);
     STATIONS.forEach((s, i) => {
@@ -51,7 +52,7 @@ export function stationMap() {
     stage.replaceChildren(svg);
     apply();
     drag();
-    const sel = $('#sf-c'); if (sel && sel.value) { vb = { ...HOME }; const list = pins.filter(p => p.s[0] === sel.value); if (list.length) { const xs = list.map(p => p.x), ys = list.map(p => p.y); const w = Math.max(Math.max(...xs) - Math.min(...xs) + 28, 40), h = Math.max(Math.max(...ys) - Math.min(...ys) + 36, 40); vb = { x: (Math.min(...xs) + Math.max(...xs)) / 2 - w / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 - h / 2, w, h }; } }
+    if (sel && sel.value) { filter(sel.value); vb = box(pins.filter(p => p.s[0] === sel.value)) || { ...HOME }; }
     on(window, 'resize', apply);
   }
 
@@ -81,17 +82,28 @@ export function stationMap() {
   }
   cleanup(() => cancelAnimationFrame(anim));
 
-  const fitTo = list => {
-    if (!list.length) return fly({ ...HOME });
+  function box(list) {
+    if (!list.length) return null;
     const xs = list.map(p => p.x), ys = list.map(p => p.y);
-    const pad = 14, x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad * 1.6, y1 = Math.max(...ys) + pad;
-    const w = Math.max(x1 - x0, 40), h = Math.max(y1 - y0, 40);
-    fly({ x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h });
-  };
+    const pad = 16, x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad * 1.8, y1 = Math.max(...ys) + pad;
+    const w = Math.max(x1 - x0, 46), h = Math.max(y1 - y0, 46);
+    return { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h };
+  }
+  const fitTo = list => fly(box(list) || { ...HOME });
+
+  /* one country chosen: only its stations stay on the map, the other countries fade back */
+  function filter(country) {
+    only = country || '';
+    pins.forEach(p => { const off = !!only && p.s[0] !== only; p.g.classList.toggle('is-off', off); p.g.setAttribute('aria-hidden', off); off ? p.g.setAttribute('tabindex', '-1') : p.g.setAttribute('tabindex', '0'); });
+    root.classList.toggle('is-filtered', !!only);
+    [opsG, labelsG].forEach(g => g && [...g.children].forEach(n => n.classList.toggle('is-on', n.dataset.c === only)));
+    const leg = $('.smap__legend span', root); if (leg) leg.lastChild.textContent = only ? `${pins.filter(p => !only || p.s[0] === only).length} Karan stations in ${MAPNAME(only)}` : `${pins.length} Karan stations`;
+  }
 
   function select(i, fromMap) {
     active = i;
     const p = pins.find(q => q.i === i); if (!p) return;
+    if (only && p.s[0] !== only) filter(p.s[0]);
     pins.forEach(q => q.g.classList.toggle('is-on', q.i === i));
     pinsG.append(p.g); /* draw the chosen pin above its neighbours */
     const s = p.s, phone = PHONE[s[0]];
@@ -107,7 +119,11 @@ export function stationMap() {
   const zoom = f => { const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2, w = Math.min(600, Math.max(8, vb.w * f)), h = Math.min(600, Math.max(8, vb.h * f)); fly({ x: cx - w / 2, y: cy - h / 2, w, h }, 600); };
   on($('[data-smap-in]', root), 'click', () => zoom(.6));
   on($('[data-smap-out]', root), 'click', () => zoom(1 / .6));
-  on($('[data-smap-home]', root), 'click', () => { card.hidden = true; active = -1; pins.forEach(q => q.g.classList.remove('is-on')); fly({ ...HOME }); });
+  on($('[data-smap-home]', root), 'click', () => {
+    card.hidden = true; active = -1; pins.forEach(q => q.g.classList.remove('is-on'));
+    if (sel && sel.value) { sel.value = ''; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    filter(''); fly({ ...HOME });
+  });
 
   /* drag to pan (mouse, pen and touch) */
   function drag() {
@@ -122,6 +138,7 @@ export function stationMap() {
     const d = e.detail || {};
     if (typeof d.index === 'number') { root.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'center' }); select(d.index); return; }
     card.hidden = true; active = -1; pins.forEach(q => q.g.classList.remove('is-on'));
+    filter(d.country);
     fitTo(pins.filter(p => !d.country || p.s[0] === d.country));
   });
 

@@ -86,16 +86,16 @@ export const NEWS = [
 ];
 
 export const PARTNER = {
-  dealer: { title: 'Become a dealer', icon: 'store', lead: 'Run a Karan Petroleum station with our brand, supply and training behind you.', steps: ['Apply online', 'Meet the retail team', 'Site and business review', 'Agreement and launch'], team: 'MD Office and Retail Head', sla: '3 working days',
-    fields: [['Full name', 'text', 1, 'name'], ['Email', 'email', 1, 'email'], ['Phone', 'tel', 1, 'tel'], ['Country', 'country', 1], ['Do you own a site?', ['Yes, I own a site', 'No, I need a site', 'I run a station today'], 1], ['Investment available (USD)', 'text', 0]] },
-  land: { title: 'Host a station', icon: 'land', lead: 'Own a plot on a busy road? Lease or partner with us to build a modern station.', steps: ['Submit your site', 'Site visit', 'Commercial offer', 'Build and open'], team: 'Projects team', sla: '5 working days',
-    fields: [['Full name', 'text', 1, 'name'], ['Phone', 'tel', 1, 'tel'], ['Country', 'country', 1], ['Nearest town', 'text', 1], ['Plot size (m²)', 'number', 0], ['Road frontage (m)', 'number', 0]] },
   bulk: { title: 'Bulk & fleet', icon: 'truck', lead: 'Diesel and petrol for mining, transport, construction and agriculture.', steps: ['Tell us your needs', 'Same-day quote', 'Supply agreement', 'Delivery to site'], team: 'Bulk Sales, by country', sla: 'Same day',
     fields: [['Company', 'text', 1, 'organization'], ['Contact person', 'text', 1, 'name'], ['Email', 'email', 1, 'email'], ['Country', 'country', 1], ['Product', ['Diesel', 'Petrol', 'Both'], 1], ['Monthly volume (litres)', 'number', 1]] },
   supplier: { title: 'Supplier registration', icon: 'doc', lead: 'Register once with our central procurement desk for opportunities across the group.', steps: ['Register', 'Upload documents', 'Evaluation', 'Approved vendor list'], team: 'Central procurement desk', sla: '5 working days',
     fields: [['Company', 'text', 1, 'organization'], ['Email', 'email', 1, 'email'], ['Country', 'country', 1], ['Category', ['Petroleum products', 'Equipment and spares', 'Construction', 'Logistics services', 'IT and services', 'Other'], 1], ['Company profile (PDF, max 10 MB)', 'file:.pdf:10', 0]] },
   aura: { title: 'Aura distributor', icon: 'box', lead: 'Distribute Aura, Avo and Eva oils in new territories.', steps: ['Apply', 'Territory review', 'Trial order', 'Agreement'], team: 'Agro Sales', sla: '3 working days',
-    fields: [['Business name', 'text', 1, 'organization'], ['Contact person', 'text', 1, 'name'], ['Phone', 'tel', 1, 'tel'], ['Country', 'country', 1], ['Territory', 'text', 1], ['Monthly volume (cartons)', 'number', 0]] }
+    fields: [['Business name', 'text', 1, 'organization'], ['Contact person', 'text', 1, 'name'], ['Phone', 'tel', 1, 'tel'], ['Country', 'country', 1], ['Territory', 'text', 1], ['Monthly volume (cartons)', 'number', 0]] },
+  dealer: { title: 'Become a dealer', icon: 'store', lead: 'Run a Karan Petroleum station with our brand, supply and training behind you.', steps: ['Apply online', 'Meet the retail team', 'Site and business review', 'Agreement and launch'], team: 'MD Office and Retail Head', sla: '3 working days',
+    fields: [['Full name', 'text', 1, 'name'], ['Email', 'email', 1, 'email'], ['Phone', 'tel', 1, 'tel'], ['Country', 'country', 1], ['Do you own a site?', ['Yes, I own a site', 'No, I need a site', 'I run a station today'], 1], ['Investment available (USD)', 'text', 0]] },
+  land: { title: 'Host a station', icon: 'land', lead: 'Own a plot on a busy road? Lease or partner with us to build a modern station.', steps: ['Submit your site', 'Site visit', 'Commercial offer', 'Build and open'], team: 'Projects team', sla: '5 working days',
+    fields: [['Full name', 'text', 1, 'name'], ['Phone', 'tel', 1, 'tel'], ['Country', 'country', 1], ['Nearest town', 'text', 1], ['Plot size (m²)', 'number', 0], ['Road frontage (m)', 'number', 0]] }
 };
 
 export const MAP_HUBS = { Zambia: 'Lusaka', Mozambique: 'Maputo', DRC: 'Lubumbashi', Rwanda: 'Kigali', Tanzania: 'Dar es Salaam', Gabon: 'Libreville', Malawi: 'Lilongwe', Zimbabwe: 'Harare', 'Ivory Coast': 'Abidjan' };

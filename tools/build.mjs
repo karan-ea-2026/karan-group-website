@@ -89,6 +89,7 @@ const header = (file, lang) => `<a class="skip" href="#main">Skip to content</a>
         <div class="mega__panel" id="mega-panel"><ul>${BIZ.map(b => `<li><a href="${b[0]}"${b[0] === file ? ' aria-current="page"' : ''}>${img(b[3], '')}<span class="mega__t">${b[1]}</span><span class="mega__s">${b[2]}</span></a></li>`).join('')}</ul></div></li>
       ${NAV.slice(1).map(([h, l]) => `<li><a href="${h}"${h === file || (h === 'global.html' && file.startsWith('country-')) ? ' aria-current="page"' : ''}>${l}</a></li>`).join('')}
     </ul></nav>
+    <a class="btn btn--line btn--sm nav__cta nav__cta--contact" href="contact.html"><span>Contact us</span></a>
     <a class="btn btn--gold btn--sm nav__cta" href="partner.html#bulk"><span>Get Bulk Quote</span></a>
     <button class="nav__burger" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false" data-open="drawer">${ic('menu')}</button>
   </div>

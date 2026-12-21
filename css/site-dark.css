@@ -800,3 +800,4 @@ html.has-nozzle input, html.has-nozzle textarea, html.has-nozzle select { cursor
 /* this stylesheet is the dark theme: the white-text logo everywhere */
 .logo-d { display: none !important; }
 @media (max-width: 760px) { .topbar__in > button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .topbar__in { gap: 4px 12px; } }
+.nav__cta--contact { margin-left: 4px; } .nav__cta--contact + .nav__cta { margin-left: 0; }

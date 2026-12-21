@@ -9,10 +9,11 @@ import { stationMap } from './smap.js';
 import { chat } from './chat.js';
 import { reveals, counters, gsapMotion } from './motion.js';
 import { fantasy, oilCursor } from './fx.js';
+import { themeSwitch } from './theme.js';
 
 const run = fn => { try { fn(); } catch (e) { console.error('[karan]', fn.name, e); } };
 
-run(header); run(menus); run(dialogs); run(lightbox); run(tabs); run(filters); run(rails); run(swipeHints);
+run(themeSwitch); run(header); run(menus); run(dialogs); run(lightbox); run(tabs); run(filters); run(rails); run(swipeHints);
 run(() => initForms()); run(() => apply(initForms)); run(finder); run(finderMini); run(media); run(stationMap); run(maps); run(chat);
 run(fantasy); run(oilCursor);
 run(reveals); run(counters);

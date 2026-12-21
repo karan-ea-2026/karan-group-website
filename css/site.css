@@ -878,3 +878,14 @@ body::after { opacity: .025; mix-blend-mode: multiply; }
 /* Footer word: visible brand watermark on the light page */
 .ftr__word { background: linear-gradient(100deg, rgba(23,119,123,.30), rgba(23,119,123,.16) 55%, rgba(245,185,27,.34)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ftr__word::after { color: rgba(245,185,27,.6); }
+
+/* Colour theme switch (top bar) */
+.themes { flex: none; display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.themes button { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; font: inherit; font-size: 13px; line-height: 1.4; color: inherit; background: none; border: 0; cursor: pointer; transition: background var(--t-hover) var(--ease), color var(--t-hover) var(--ease); }
+.themes button .ic { width: 14px; height: 14px; }
+.themes button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+.themes button:not([aria-pressed="true"]):hover { color: var(--gold-t); }
+.topbar__tel + .themes, .themes + .langs { margin-left: 0; }
+@media (max-width: 760px) { .themes button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .themes button { padding: 5px 9px; } .themes { margin-left: auto; } .themes + .langs { margin-left: 0; } }
+.ftr__brand .logo-l { display: none; }
+@media (max-width: 760px) { .topbar__in > button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .topbar__in { gap: 4px 12px; } }

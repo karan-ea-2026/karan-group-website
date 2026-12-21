@@ -78,6 +78,7 @@ const header = (file, lang) => `<a class="skip" href="#main">Skip to content</a>
     <details class="dd" data-dd><summary>${ic('globe')}<span>Countries</span>${ic('chev', 'dd__chev')}</summary>
       <ul class="dd__menu">${COUNTRIES.map(c => `<li><a href="${slugFile(c)}">${c.n === 'UAE' ? 'UAE · Dubai' : c.n === 'India' ? 'India · Ahmedabad' : c.n}</a></li>`).join('')}</ul></details>
     <a class="topbar__tel" href="tel:${tel(SITE.phone)}">${ic('phone')}<span>${SITE.phone}</span></a>
+    <div class="themes" role="group" aria-label="Colour theme"><button type="button" data-theme-set="light" aria-pressed="true" title="Light theme"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false" title="Dark theme"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.3 8.3 0 0 1 9.4 4a8.3 8.3 0 1 0 10.6 10.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Dark</span></button></div>
     <nav class="langs" aria-label="Language"><ul>${LANGS.map(([code, short, full, href]) => `<li><a href="${href}" hreflang="${code}" lang="${code}" title="${full}"${code === lang ? ' aria-current="true"' : ''}>${short}</a></li>`).join('')}</ul></nav>
   </div></div>
   <div class="wrap nav">
@@ -103,7 +104,7 @@ const header = (file, lang) => `<a class="skip" href="#main">Skip to content</a>
 
 const footer = () => `<footer class="ftr">
   <div class="wrap ftr__grid">
-    <div class="ftr__brand"><img src="img/logo-dark.svg" alt="Karan Group" width="368" height="142" loading="lazy"><p>Fuel, logistics and edible oils across Africa.</p><p class="ftr__motto">Speed. Skill. <span>Scale.</span></p></div>
+    <div class="ftr__brand"><img class="logo-l" src="logo.svg" alt="Karan Group" width="368" height="142" loading="lazy"><img class="logo-d" src="img/logo-dark.svg" alt="Karan Group" width="368" height="142" loading="lazy"><p>Fuel, logistics and edible oils across Africa.</p><p class="ftr__motto">Speed. Skill. <span>Scale.</span></p></div>
     <nav class="ftr__col" aria-label="Businesses"><h2>Businesses</h2><ul>${BIZ.map(b => `<li><a href="${b[0]}">${b[1]}</a></li>`).join('')}<li><a href="stations.html">Find a station</a></li></ul></nav>
     <nav class="ftr__col" aria-label="Company"><h2>Company</h2><ul><li><a href="about.html">About &amp; leadership</a></li><li><a href="global.html">Karan Global</a></li><li><a href="csr.html">CSR</a></li><li><a href="news.html">News &amp; media</a></li><li><a href="careers.html">Careers</a></li></ul></nav>
     <nav class="ftr__col" aria-label="Grow with Karan"><h2>Grow with Karan</h2><ul>${Object.entries(PARTNER).map(([k, p]) => `<li><a href="partner.html#${k}">${p.title}</a></li>`).join('')}</ul></nav>
@@ -175,7 +176,7 @@ ${alt}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&amp;display=swap">
 ${p.lcp ? `<link rel="preload" as="image" href="${p.lcp}" fetchpriority="high">` : ''}
-<link rel="stylesheet" href="css/site.css?v=${VERSION}">
+<link rel="stylesheet" id="css-light" href="css/site.css?v=${VERSION}">
 <script src="js/boot.js"></script>
 ${jsonld(p)}
 </head>

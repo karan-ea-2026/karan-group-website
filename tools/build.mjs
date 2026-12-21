@@ -177,7 +177,7 @@ ${alt}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&amp;display=swap">
 ${p.lcp ? `<link rel="preload" as="image" href="${p.lcp}" fetchpriority="high">` : ''}
 <link rel="stylesheet" id="css-light" href="css/site.css?v=${VERSION}">
-<script src="js/boot.js"></script>
+<script src="js/boot.js?v=${VERSION}"></script>
 ${jsonld(p)}
 </head>
 <body class="pg-${p.id}">
